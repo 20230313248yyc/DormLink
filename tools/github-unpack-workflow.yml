@@ -1,0 +1,32 @@
+name: unpack
+on:
+  workflow_dispatch:
+  push:
+    paths: ['source.zip']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          unzip -q source.zip -d /tmp/s
+          if [ -d /tmp/s/DormLink ]; then cp -r /tmp/s/DormLink/. .; else cp -r /tmp/s/* .; fi
+          rm -f source.zip
+          git config user.name "叶宇宸"
+          git config user.email "你的GitHub邮箱"
+          while IFS='|' read -r msg paths; do
+            [ -z "$msg" ] && continue
+            git add -- $paths || true
+            git commit -m "$msg" || true
+          done <<'EOF'
+          chore: 初始化 DormLink 工程（API17 / Stage）|AppScope build-profile.json5 hvigorfile.ts hvigor oh-package.json5 oh-package-lock.json5 code-linter.json5 .gitignore .clang-format entry/build-profile.json5 entry/hvigorfile.ts entry/oh-package.json5 entry/obfuscation-rules.txt entry/.gitignore entry/src/main/module.json5 entry/src/main/resources entry/src/main/ets/entryability entry/src/main/ets/entrybackupability entry/src/mock
+          feat: 规则引擎（优先级、冲突裁决、离线失败）|entry/src/main/ets/model/Models.ets entry/src/main/ets/logic/RuleEngine.ets
+          feat: 事件总线与三 Tab 页面|entry/src/main/ets/logic/EventBus.ets entry/src/main/ets/pages/Index.ets
+          feat: Preferences 配置 + RDB 日志仓储与统计|entry/src/main/ets/logic/RuleStore.ets entry/src/main/ets/logic/LogRepository.ets
+          test: 13 条用例（冲突/离线/事件/序列化）|entry/src/ohosTest entry/src/test
+          docs: README、需求说明书、截图与录屏|README.md docs tools
+          EOF
+          git push
